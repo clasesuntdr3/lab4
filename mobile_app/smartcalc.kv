@@ -1,0 +1,550 @@
+#:import dp kivy.metrics.dp
+#:import rgba kivy.utils.rgba
+
+<GridInput@TextInput>:
+    size_hint_y: None
+    height: dp(42)
+    multiline: False
+    font_size: dp(17)
+    padding: dp(10), dp(10)
+    cursor_color: 0, 0, 0, 1
+    foreground_color: 0, 0, 0, 1
+    disabled_foreground_color: 0, 0, 0, 1
+    selection_color: 0.4, 0.6, 0.9, 0.5
+    background_color: 1, 1, 1, 1
+    hint_text_color: 0.6, 0.6, 0.6, 1
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+        Color:
+            rgba: 0.3, 0.3, 0.3, 0.5
+        Line:
+            rounded_rectangle: self.x, self.y, self.width, self.height, dp(8)
+            width: dp(2)
+
+<GridButton@Button>:
+    size_hint_y: None
+    height: dp(42)
+    font_size: dp(13)
+    bold: True
+    color: 1, 1, 1, 1
+    canvas.before:
+        Color:
+            rgba: self.background_color if self.state == 'normal' else [c * 0.8 for c in self.background_color[:3]] + [1]
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+        Color:
+            rgba: 0, 0, 0, 0.15
+        RoundedRectangle:
+            pos: self.x, self.y - dp(2)
+            size: self.width, self.height
+            radius: [dp(10)]
+
+<SectionLabel@Label>:
+    size_hint_y: None
+    height: dp(32)
+    font_size: dp(13)
+    bold: True
+    color: 1, 1, 1, 1
+    canvas.before:
+        Color:
+            rgba: 0.15, 0.35, 0.55, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(6)]
+
+<CalculatorRoot>:
+    orientation: "vertical"
+    canvas.before:
+        Color:
+            rgba: 0.96, 0.96, 0.98, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    
+    # HEADER CON GRADIENTE
+    BoxLayout:
+        size_hint_y: None
+        height: dp(50)
+        canvas.before:
+            Color:
+                rgba: 0.2, 0.45, 0.75, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+            Color:
+                rgba: 0.15, 0.35, 0.65, 0.3
+            Rectangle:
+                pos: self.x, self.y
+                size: self.width, self.height * 0.5
+        
+        Label:
+            text: "Calculadora Cientifica"
+            font_size: dp(18)
+            bold: True
+            color: 1, 1, 1, 1
+    
+    # ÁREA SCROLLABLE
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+        bar_width: dp(6)
+        bar_color: 0.2, 0.5, 0.8, 0.5
+        bar_inactive_color: 0.7, 0.7, 0.7, 0.3
+        
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: self.minimum_height
+            padding: dp(10)
+            spacing: dp(8)
+            
+            # SECCIÓN REALES
+            BoxLayout:
+                size_hint_y: None
+                height: dp(32)
+                spacing: dp(0)
+                
+                SectionLabel:
+                    text: "NUMEROS REALES"
+                    size_hint_x: 0.7
+                
+                # SELECTOR RAD/DEG ESTILIZADO
+                BoxLayout:
+                    size_hint_x: 0.3
+                    spacing: dp(2)
+                    padding: dp(2)
+                    canvas.before:
+                        Color:
+                            rgba: 0.25, 0.45, 0.65, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(6)]
+                    
+                    Button:
+                        text: "RAD"
+                        font_size: dp(11)
+                        bold: True
+                        on_press: root.angle_mode = "rad"
+                        background_normal: ''
+                        background_color: rgba("#FFA726") if root.angle_mode == "rad" else [0, 0, 0, 0]
+                        color: 1, 1, 1, 1
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(4)]
+                    
+                    Button:
+                        text: "DEG"
+                        font_size: dp(11)
+                        bold: True
+                        on_press: root.angle_mode = "deg"
+                        background_normal: ''
+                        background_color: rgba("#FFA726") if root.angle_mode == "deg" else [0, 0, 0, 0]
+                        color: 1, 1, 1, 1
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(4)]
+            
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(8)
+                spacing: dp(6)
+                canvas.before:
+                    Color:
+                        rgba: 1, 1, 1, 0.95
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+                
+                GridLayout:
+                    cols: 2
+                    size_hint_y: None
+                    height: dp(90)
+                    spacing: dp(6)
+                    row_default_height: dp(42)
+                    row_force_default: True
+                    
+                    Label:
+                        text: "A:"
+                        size_hint_x: 0.18
+                        font_size: dp(15)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: real_a
+                        hint_text: "0.0"
+                    Label:
+                        text: "B:"
+                        size_hint_x: 0.18
+                        font_size: dp(15)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: real_b
+                        hint_text: "0.0"
+                
+                Label:
+                    text: "Constantes:"
+                    size_hint_y: None
+                    height: dp(22)
+                    font_size: dp(11)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 3
+                    size_hint_y: None
+                    height: dp(42)
+                    spacing: dp(5)
+                    
+                    GridButton:
+                        text: "π"
+                        on_press: root.insert_constant("pi")
+                        background_color: rgba("#FFB74D")
+                        font_size: dp(18)
+                    GridButton:
+                        text: "e"
+                        on_press: root.insert_constant("e")
+                        background_color: rgba("#FFB74D")
+                        font_size: dp(16)
+                    GridButton:
+                        text: "φ"
+                        on_press: root.insert_constant("phi")
+                        background_color: rgba("#FFB74D")
+                        font_size: dp(18)
+                
+                Label:
+                    text: "Operaciones basicas:"
+                    size_hint_y: None
+                    height: dp(22)
+                    font_size: dp(11)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 4
+                    size_hint_y: None
+                    height: dp(42)
+                    spacing: dp(4)
+                    
+                    GridButton:
+                        text: "A + B"
+                        on_press: root.calculate_real("add")
+                        background_color: rgba("#66BB6A")
+                    GridButton:
+                        text: "A − B"
+                        on_press: root.calculate_real("sub")
+                        background_color: rgba("#66BB6A")
+                    GridButton:
+                        text: "A × B"
+                        on_press: root.calculate_real("mul")
+                        background_color: rgba("#66BB6A")
+                    GridButton:
+                        text: "A ÷ B"
+                        on_press: root.calculate_real("div")
+                        background_color: rgba("#66BB6A")
+                
+                Label:
+                    text: "Funciones cientificas (sobre A):"
+                    size_hint_y: None
+                    height: dp(22)
+                    font_size: dp(11)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 4
+                    size_hint_y: None
+                    height: dp(130)
+                    spacing: dp(3)
+                    row_default_height: dp(42)
+                    row_force_default: True
+                    
+                    GridButton:
+                        text: "sin"
+                        on_press: root.calculate_scientific("sin")
+                        background_color: rgba("#5C6BC0")
+                    GridButton:
+                        text: "cos"
+                        on_press: root.calculate_scientific("cos")
+                        background_color: rgba("#5C6BC0")
+                    GridButton:
+                        text: "tan"
+                        on_press: root.calculate_scientific("tan")
+                        background_color: rgba("#5C6BC0")
+                    GridButton:
+                        text: "√"
+                        on_press: root.calculate_scientific("sqrt")
+                        background_color: rgba("#5C6BC0")
+                        font_size: dp(16)
+                    GridButton:
+                        text: "asin"
+                        on_press: root.calculate_scientific("asin")
+                        background_color: rgba("#7E57C2")
+                        font_size: dp(11)
+                    GridButton:
+                        text: "acos"
+                        on_press: root.calculate_scientific("acos")
+                        background_color: rgba("#7E57C2")
+                        font_size: dp(11)
+                    GridButton:
+                        text: "atan"
+                        on_press: root.calculate_scientific("atan")
+                        background_color: rgba("#7E57C2")
+                        font_size: dp(11)
+                    GridButton:
+                        text: "log10"
+                        on_press: root.calculate_scientific("log")
+                        background_color: rgba("#7E57C2")
+                        font_size: dp(11)
+                    GridButton:
+                        text: "ln"
+                        on_press: root.calculate_scientific("ln")
+                        background_color: rgba("#42A5F5")
+                    GridButton:
+                        text: "exp"
+                        on_press: root.calculate_scientific("exp")
+                        background_color: rgba("#42A5F5")
+                    GridButton:
+                        text: "abs"
+                        on_press: root.calculate_scientific("abs")
+                        background_color: rgba("#42A5F5")
+                    GridButton:
+                        text: "floor"
+                        on_press: root.calculate_scientific("floor")
+                        background_color: rgba("#42A5F5")
+            
+            Widget:
+                size_hint_y: None
+                height: dp(10)
+            
+            # SECCIÓN COMPLEJOS
+            SectionLabel:
+                text: "NUMEROS COMPLEJOS"
+            
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(8)
+                spacing: dp(6)
+                canvas.before:
+                    Color:
+                        rgba: 1, 1, 1, 0.95
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+                
+                Label:
+                    text: "Numero complejo A:"
+                    size_hint_y: None
+                    height: dp(25)
+                    font_size: dp(12)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 2
+                    size_hint_y: None
+                    height: dp(90)
+                    spacing: dp(6)
+                    row_default_height: dp(42)
+                    row_force_default: True
+                    
+                    Label:
+                        text: "Parte Real (a):"
+                        size_hint_x: 0.42
+                        font_size: dp(12)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: complex_a_real
+                        hint_text: "0.0"
+                    Label:
+                        text: "Parte Imaginaria (b):"
+                        size_hint_x: 0.42
+                        font_size: dp(12)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: complex_a_imag
+                        hint_text: "0.0"
+                
+                Label:
+                    text: "Numero complejo B:"
+                    size_hint_y: None
+                    height: dp(25)
+                    font_size: dp(12)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 2
+                    size_hint_y: None
+                    height: dp(90)
+                    spacing: dp(6)
+                    row_default_height: dp(42)
+                    row_force_default: True
+                    
+                    Label:
+                        text: "Parte Real (c):"
+                        size_hint_x: 0.42
+                        font_size: dp(12)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: complex_b_real
+                        hint_text: "0.0"
+                    Label:
+                        text: "Parte Imaginaria (d):"
+                        size_hint_x: 0.42
+                        font_size: dp(12)
+                        bold: True
+                        color: 0.2, 0.2, 0.2, 1
+                    GridInput:
+                        id: complex_b_imag
+                        hint_text: "0.0"
+                
+                Label:
+                    text: "Operaciones basicas:"
+                    size_hint_y: None
+                    height: dp(22)
+                    font_size: dp(11)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 4
+                    size_hint_y: None
+                    height: dp(42)
+                    spacing: dp(3)
+                    
+                    GridButton:
+                        text: "A + B"
+                        on_press: root.calculate_complex("add")
+                        background_color: rgba("#EF5350")
+                    GridButton:
+                        text: "A - B"
+                        on_press: root.calculate_complex("sub")
+                        background_color: rgba("#EF5350")
+                    GridButton:
+                        text: "A x B"
+                        on_press: root.calculate_complex("mul")
+                        background_color: rgba("#EF5350")
+                    GridButton:
+                        text: "A / B"
+                        on_press: root.calculate_complex("div")
+                        background_color: rgba("#EF5350")
+                
+                Label:
+                    text: "Propiedades:"
+                    size_hint_y: None
+                    height: dp(22)
+                    font_size: dp(11)
+                    bold: True
+                    color: 0.3, 0.3, 0.3, 1
+                
+                GridLayout:
+                    cols: 3
+                    size_hint_y: None
+                    height: dp(88)
+                    spacing: dp(3)
+                    row_default_height: dp(42)
+                    row_force_default: True
+                    
+                    GridButton:
+                        text: "Modulo A"
+                        on_press: root.calculate_complex("mod_a")
+                        background_color: rgba("#EC407A")
+                    GridButton:
+                        text: "Modulo B"
+                        on_press: root.calculate_complex("mod_b")
+                        background_color: rgba("#EC407A")
+                    GridButton:
+                        text: "Conj A"
+                        on_press: root.calculate_complex("conj_a")
+                        background_color: rgba("#AB47BC")
+                    GridButton:
+                        text: "Conj B"
+                        on_press: root.calculate_complex("conj_b")
+                        background_color: rgba("#AB47BC")
+                    GridButton:
+                        text: "Polar A"
+                        on_press: root.calculate_complex("polar_a")
+                        background_color: rgba("#26A69A")
+                    GridButton:
+                        text: "Polar B"
+                        on_press: root.calculate_complex("polar_b")
+                        background_color: rgba("#26A69A")
+            
+            Widget:
+                size_hint_y: None
+                height: dp(6)
+            
+            GridButton:
+                text: "LIMPIAR TODO"
+                on_press: root.clear_all()
+                background_color: rgba("#E53935")
+                font_size: dp(14)
+                height: dp(48)
+            
+            Widget:
+                size_hint_y: None
+                height: dp(10)
+    
+    # RESULTADO CON ESTILO MEJORADO
+    BoxLayout:
+        size_hint_y: None
+        height: dp(65)
+        padding: dp(8)
+        canvas.before:
+            Color:
+                rgba: 0.12, 0.12, 0.12, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+            Color:
+                rgba: 0.2, 0.5, 0.8, 0.1
+            Rectangle:
+                pos: self.x, self.y + self.height - dp(2)
+                size: self.width, dp(2)
+        
+        BoxLayout:
+            padding: dp(10), dp(8)
+            canvas.before:
+                Color:
+                    rgba: 0.18, 0.18, 0.18, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(8)]
+            
+            Label:
+                id: result_label
+                text: root.result_text
+                font_size: dp(13)
+                color: [1, 1, 1, root.result_color] if root.result_color > 0.5 else [1, 0.3, 0.3, 1]
+                text_size: self.size
+                halign: "center"
+                valign: "middle"
+                markup: True
